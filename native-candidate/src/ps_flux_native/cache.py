@@ -7,7 +7,7 @@ from pathlib import Path
 
 import torch
 from particle_sliders.backends import PreparedResponse, ResponseRow
-from .contracts import PROTOCOL, digest, file_hash
+from .contracts import PROTOCOL, digest, file_hash, MIN_CACHE_ROWS, MAX_CACHE_ROWS, validate_cache_plan
 
 CONDITION_POLICY = "all-native-context-coordinates-with-time-v1-no-sketch"
 
@@ -97,7 +97,7 @@ class CachedResponses:
                 or self.index.get("response_shape") != list(self.response_shape)):
             raise ValueError("cache protocol/native model/geometry/conditioning differs")
         self.records = deepcopy(self.index.get("rows"))
-        if not isinstance(self.records, list) or not 2 <= len(self.records) <= 4096:
+        if not isinstance(self.records, list) or not MIN_CACHE_ROWS <= len(self.records) <= MAX_CACHE_ROWS:
             raise ValueError("requires2..4096 actual frozen native rows")
         self._identity = deepcopy(self.index)
         self.condition_width = None
@@ -176,14 +176,11 @@ def prepare_cache(runtime, adapter, pairs, directory, *, geometry, seeds=(7, 19)
     import numpy as np
     from diffusers.pipelines.flux.pipeline_flux import calculate_shift, retrieve_timesteps
     from .native import PackedFluxResponse
-    if runtime.pipe is None or type(steps) is not int or not 1 <= steps <= 50:
-        raise ValueError("cache preparation needs the full frozen native pipeline and explicit steps1..50")
-    if (not isinstance(pairs, list) or len(pairs) < 1 or any(not isinstance(pair, dict)
-            or set(pair) != {"neutral", "positive"} or any(not isinstance(v, str) or not v.strip()
-            for v in pair.values()) or pair["neutral"] == pair["positive"] for pair in pairs)):
-        raise ValueError("distinct nonempty neutral/positive prompt pairs required")
-    if not seeds or any(type(seed) is not int or not 0 <= seed < 2**63 - 100 for seed in seeds):
-        raise ValueError("explicit fixed native seeds required")
+    # Reuse the exact seed sequence for each pair and for the frozen manifest.
+    seeds = tuple(seeds) if seeds is not None else ()
+    validate_cache_plan(pairs, seeds, steps)
+    if runtime.pipe is None:
+        raise ValueError("cache preparation needs the full frozen native pipeline")
     root = Path(directory)
     root.mkdir(parents=True, exist_ok=False)
     pipe, records = runtime.pipe, []

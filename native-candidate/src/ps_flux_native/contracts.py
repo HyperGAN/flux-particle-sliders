@@ -69,6 +69,23 @@ def geometry(options):
             "image_tokens": (height // 16) * (width // 16)}
 
 
+MIN_CACHE_ROWS = 2
+MAX_CACHE_ROWS = 4096
+
+
+def validate_cache_plan(pairs, seeds, steps):
+    if type(steps) is not int or not 1 <= steps <= 50:
+        raise ValueError("cache preparation needs explicit steps1..50")
+    if (not isinstance(pairs, list) or len(pairs) < 1 or any(not isinstance(pair, dict)
+            or set(pair) != {"neutral", "positive"} or any(not isinstance(v, str) or not v.strip()
+            for v in pair.values()) or pair["neutral"] == pair["positive"] for pair in pairs)):
+        raise ValueError("distinct nonempty neutral/positive prompt pairs required")
+    if not seeds or any(type(seed) is not int or not 0 <= seed < 2**63 - 100 for seed in seeds):
+        raise ValueError("explicit fixed native seeds required")
+    if not MIN_CACHE_ROWS <= len(pairs) * len(seeds) * steps <= MAX_CACHE_ROWS:
+        raise ValueError(f"teacher plan must produce {MIN_CACHE_ROWS}..{MAX_CACHE_ROWS} frozen rows")
+
+
 def validate_options(options):
     validate_policy(options)  # Policy and scalars before any path access/allocation.
     geometry(options)

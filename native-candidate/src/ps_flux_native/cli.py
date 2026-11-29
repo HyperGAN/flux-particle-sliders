@@ -34,8 +34,10 @@ def main(argv=None):
             "generator_arm": "adapter_gan", "particle_bank": None, "native_pretrained_qualified": False,
             "status": "new implementation Source; actual matching native checks pending"}, indent=2))
     elif args.command == "cache":
+        from .contracts import geometry, validate_cache_plan
+        pairs = json.loads(Path(args.pairs).read_text())
+        validate_cache_plan(pairs, args.seeds, args.steps)
         import torch
-        from .contracts import geometry
         from .native import NativeRuntime
         from .adapter import FluxLoRA
         from .cache import prepare_cache
@@ -48,7 +50,7 @@ def main(argv=None):
                 torch.default_generator.manual_seed(0)
                 adapter = FluxLoRA(runtime.transformer, image_tokens=shape["image_tokens"],
                                    text_tokens=shape["text_tokens"]).to(runtime.device).attach()
-            print(prepare_cache(runtime, adapter, json.loads(Path(args.pairs).read_text()), args.output,
+            print(prepare_cache(runtime, adapter, pairs, args.output,
                                 geometry=shape, seeds=args.seeds, steps=args.steps))
         finally:
             from particle_sliders.restoration import _restore_all

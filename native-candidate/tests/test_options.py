@@ -39,3 +39,26 @@ def test_policy_refuses_before_paths():
     assert geometry({"height": 512, "width": 512, "text_tokens": 256})["image_tokens"] == 1024
     with pytest.raises(ValueError):
         geometry({"height": 511})
+
+
+@pytest.mark.parametrize("pair_count,seeds,steps", [(1, [7], 1), (41, [7, 19], 50)])
+def test_cache_cli_rejects_untrainable_row_counts_before_loading_model(tmp_path, pair_count, seeds, steps):
+    from ps_flux_native.cli import main
+
+    pairs = tmp_path / "pairs.json"
+    pairs.write_text(json.dumps([{"neutral": f"plain {i}", "positive": f"lit {i}"}
+                                 for i in range(pair_count)]))
+    output = tmp_path / "cache"
+    with pytest.raises(ValueError, match=r"2\.\.4096 frozen rows"):
+        main(["cache", "--pairs", str(pairs), "--output", str(output),
+              "--model-dir", "absent", "--model-lock-sha256", "unused",
+              "--seeds", *map(str, seeds), "--steps", str(steps)])
+    assert not output.exists()
+
+
+def test_cache_plan_accepts_provider_bounds():
+    from ps_flux_native.contracts import validate_cache_plan
+
+    pairs = [{"neutral": f"plain {i}", "positive": f"lit {i}"} for i in range(64)]
+    validate_cache_plan(pairs[:1], range(2), 1)
+    validate_cache_plan(pairs, [7, 19], 32)
