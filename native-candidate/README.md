@@ -320,3 +320,16 @@ conversion. A fresh isolated environment passed the actual local tokenizer
 loader with these two additions and all61 previously qualified versions
 retained. See [the scoped validation](docs/TOKENIZER-VALIDATION.md). This check
 does not establish pretrained neural inference, training, GPU fit or LR quality.
+
+## Merge sliders
+
+Install `.[merge]` in this product’s native environment. Create a signed union of
+compatible exports against the same frozen model and target configuration.
+
+```sh
+particle-slider-merge --model flux-1-schnell --slider first.pt 0.8 --slider second.pt -0.3 --out combined.safetensors
+```
+
+Pass `combined.safetensors` to the usual native render command as `--export`. The native packed product uses FLUX.1 Schnell. The output stores each constituent once and preserves its own projection. Its size follows the total unique input weights.
+
+For FLUX.1 Dev Diffusers-format LoRAs, choose `--model flux-1-dev`. The output loads with `FluxPipeline.load_lora_weights`. The provider checks every projection and shape against the native Dev transformer and CLIP text encoder. For local exports lacking a base ID, pass `--options dev.json` containing `{"base_model":"black-forest-labs/FLUX.1-dev"}`. The provider also recognizes original NTC slider files by their Hub LFS hashes. [Happy](https://huggingface.co/Muapi/happy-flux-sliders.ntcai.xyz/tree/4c8bfa4ac579d7be698f19f44ed6412460acc8a2), [Bokeh](https://huggingface.co/Muapi/bokeh-flux-sliders.ntcai.xyz/tree/0b764217e5d5c42e03f0d10bbded4ac9a0283571), and [Edgy Fashionista](https://huggingface.co/Muapi/edgy-fashionista-flux-sliders.ntcai.xyz/tree/68ae2ac2b1c541383f6b17374561f67479abf0da) declare this exact base.

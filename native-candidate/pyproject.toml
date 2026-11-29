@@ -23,6 +23,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+merge = ["peft>=0.18,<0.19", "particle-slider-merging @ git+https://github.com/HyperGAN/particle-sliders.git@84c285b38c56d153fb76cd643bb47346579ae29b#subdirectory=packages/particle-slider-merging"]
 test = ["pytest>=8,<10"]
 
 [project.scripts]
@@ -33,6 +34,10 @@ flux_native_packed = "ps_flux_native.lifecycle:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 flux_native_packed = "ps_flux_native.lifecycle:NATIVE_BACKEND"
+
+[project.entry-points."particle_sliders.merge_backends"]
+flux-1-dev = "ps_flux_native.dev_merge:merge"
+flux-1-schnell = "ps_flux_native.merge:merge"
 
 [tool.setuptools.packages.find]
 where = ["src"]
