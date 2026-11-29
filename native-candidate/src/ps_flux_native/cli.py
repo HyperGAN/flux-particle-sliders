@@ -68,6 +68,8 @@ def main(argv=None):
             session.export_inference(output / "RAW.pt", selection="raw")
     else:
         from .render import render_pair
+        if str(args.artifact).endswith(".safetensors"):
+            from .merge import render_pair
         receipt = render_pair(**{key: value for key, value in vars(args).items() if key != "command"})
         print(json.dumps(receipt, indent=2))
 
