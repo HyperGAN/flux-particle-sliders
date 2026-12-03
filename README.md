@@ -16,12 +16,12 @@ from fresh), so no LR-only causal or bitwise-CUDA claim is made. See
 and [portable rate/evidence summary](https://github.com/HyperGAN/flux-particle-sliders/blob/5c188fbdc0af7054c1088bfdd61c77ee1d2742aa/docs/finished-output-rate.json).
 
 The separately installable [current native project](native-candidate/README.md)
-uses full native packed geometry, scoped fresh-only ParticleGAN 0.11.1 initialization and
+uses full native packed geometry, the stock Unified v17 formulation, scoped fresh-only ParticleGAN 0.16.0 initialization and
 RAW/noEMA. Retained pretrained training/native images now exist, without released
 weights or hosted Generate. The source-bound CPU/range execution wrappers are not
 public CLI options and do not migrate old FULL/RAW packets.
 
-Both currently installable packages pin core 0.15.2 at `ec1161f5`. The packed
+Both currently installable packages pin core 0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b`. The packed
 preview retains its planning-only boundary and packages its HNDL assets.
 
 ## Historical phase-one prerequisite extraction
@@ -50,7 +50,7 @@ and are tracked for a later migration rather than copied here.
 The opt-in distribution supplies real HyperGAN develop
 `5f368a3770cf5bdae0448995c9f76e29af8049f7` / HNDL 0.10 ordinary rank 4/alpha 1
 LoRA graphs and the native Diffusers 0.38 packed forward adapter. It checks the
-complete recursive 50-file core payload named in the source lock, including
+complete recursive core payload named in the source lock, including
 LICENSE and all source/data suffixes, plus the verified builder closure, local
 graph and six native Diffusers files. Only bytecode/cache files are omitted
 beneath the package root; distribution metadata outside that root is separate.

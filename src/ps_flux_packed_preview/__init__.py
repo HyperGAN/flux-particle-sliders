@@ -3,4 +3,4 @@
 No weight loader, device choice, import hook or trainer executes on import.
 """
 
-COHORT = "flux-packed-velocity-hndl010-prerequisite-v2"
+COHORT = "flux-packed-velocity-hndl010-prerequisite-v3"

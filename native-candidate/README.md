@@ -1,9 +1,9 @@
-# Native packed Flux PG0.11.1 candidate
+# Native packed Flux PG0.16.0 candidate
 
 This is a new, separately installable Source candidate. It preserves native
 `[1,image_tokens,64]` velocity responses and the ordinary rank4/alpha1 HNDL
 down/up LoRA from the published Flux prerequisite. It supplies a genuine shared
-`ResponseBackend`, full native teacher cache, official PG0.11.1 `adapter_gan`
+`ResponseBackend`, full native teacher cache, official ParticleGAN 0.16.0 Unified v17 `adapter_gan`
 updates, exact FULL restore, RAW-only native inference and the official
 Diffusers Flux finished-image pipeline. No response projection, subsampling,
 token-axis reinterpretation or synthetic particle bank is used. The official
@@ -21,7 +21,7 @@ G0.012/G0.001 tie at0.0, one equal case, all OFF/ON levels4/4. Both correspondin
 FULL32 catastrophic guards pass. The trait remains unqualified; differing
 critic execution histories preclude an LR-only causal or bitwise-CUDA claim.
 No unique/default LR, released weight or ordinary hosted Generate is established. The core dependency pins the shared runtime at
-`ec1161f5d74481be3540cb0dfa63d0e8f8b54e90` (core0.15.2/PG0.11.1). The original preview remains at its archived source revision. Use a fresh
+`317e0c1c1a234db5d440ab3fad97f50b62e0a04b` (core 0.16.0 / PG 0.16.0). The original preview remains at its archived source revision. Use a fresh
 environment for the current runtime and keep old packets with their original dependencies.
 
 Native model scope is the declared `black-forest-labs/FLUX.1-schnell` revision
@@ -86,7 +86,7 @@ config = SessionConfig("flux_native_packed95", "my-new-flux-cohort",
     device="cuda:0", base_precision="bfloat16",
     height=512, width=512, text_tokens=256,
     steps=32, batch=2, seed=7, ema_decay=None,
-    pg_version="0.11.1", pg_source_profile="release-0.11.1",
+    pg_version="0.16.0", pg_source_profile="release-0.16.0",
     penalty_input_domain="auto", initialization_policy=INITIALIZATION_POLICY)
 with open_training(config) as session:
     session.train()

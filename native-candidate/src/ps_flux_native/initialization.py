@@ -10,7 +10,7 @@ import torch
 from torch import nn
 from particlegan.init import Uniform, KEEP
 from particle_sliders.initialization import ComponentInitialization, InitializationReceipt, initialize_fresh_components
-from .contracts import CORE_REVISION, SOURCE_PROFILE, INITIALIZATION_POLICY, digest, file_hash
+from .contracts import CORE_REVISION, PG_VERSION, SOURCE_PROFILE, INITIALIZATION_POLICY, digest, file_hash
 
 
 @dataclass(frozen=True)
@@ -89,9 +89,9 @@ def validate_receipt(value, cohort):
             or value.get("restored_from") is not None or value.get("source_identity") != source_identity()
             or value.get("helper_source") != {"file": Path(shared.__file__).name,
                 "bytes": Path(shared.__file__).stat().st_size, "sha256": file_hash(shared.__file__)}
-            or value.get("particlegan", {}).get("version") != "0.11.1"
+            or value.get("particlegan", {}).get("version") != PG_VERSION
             or value.get("particlegan", {}).get("initializer_source", {}).get("sha256") !=
-               "3534ff23efa413cdf8b4125b91e0d30671d873b3e2958547d4e744b750454b9b"):
+               "251dd041951c579a82bcaa5f8c83ba1e465e89abb99a939a153f753c314dddfc"):
         raise ValueError("receipt is not this new Flux fresh-initialization lineage")
     return InitializationReceipt(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False))
 
@@ -135,7 +135,7 @@ def construction_for(config, packet):
     if packet["schema"] != TRAINING or packet["manifest"]["config"] != config.as_dict():
         raise ValueError("resume requires exact native response FULL packet/config, no migration")
     game = packet["payload"]["game"]
-    if game["config"].get("pg_version") != "0.11.1":
+    if game["config"].get("pg_version") != PG_VERSION:
         raise ValueError("historical PG packets retain their original loaders")
     receipt = validate_receipt(deepcopy(game["config"]["backend"]["fresh_initialization"]), config.cohort)
     return Construction("resume", config.cohort, digest(config.options), receipt.canonical_json)
