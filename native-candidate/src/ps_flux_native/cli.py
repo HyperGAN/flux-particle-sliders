@@ -27,6 +27,7 @@ def main(argv=None):
     render.add_argument("--precision", default="bfloat16", choices=("float32", "bfloat16"))
     render.add_argument("--steps", type=int, default=4); render.add_argument("--seed", type=int, default=7)
     render.add_argument("--strength", type=float, default=1.)
+    render.add_argument("--resume", action="store_true", help="continue a saved native RAW pair with the same request")
     args = parser.parse_args(argv)
     if args.command == "check":
         print(json.dumps({"backend": BACKEND_NAME, "protocol": PROTOCOL, "source_profile": SOURCE_PROFILE,
@@ -67,10 +68,14 @@ def main(argv=None):
             session.train(stop_after=args.stop_after, on_step=saved)
             session.export_inference(output / "RAW.pt", selection="raw")
     else:
-        from .render import render_pair
-        if str(args.artifact).endswith(".safetensors"):
+        request = {key: value for key, value in vars(args).items() if key != "command"}
+        if args.artifact.endswith(".safetensors"):
+            if request.pop("resume"):
+                parser.error("render-pair --resume requires an original native RAW checkpoint")
             from .merge import render_pair
-        receipt = render_pair(**{key: value for key, value in vars(args).items() if key != "command"})
+        else:
+            from .pair_execution import render_pair
+        receipt = render_pair(**request)
         print(json.dumps(receipt, indent=2))
 
 

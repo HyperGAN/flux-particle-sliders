@@ -131,8 +131,11 @@ strength and pipeline state restore after success or error. Geometry and text
 length stay exact to the HNDL training graph. True CFG is1, Schnell has no
 guidance embedding; native guidance_scale0 matches its public pipeline usage.
 The RAW bytes, original packet checksum and full native/factory identity are
-strictly checked. Partial outputs and truthful failure metadata are retained;
-there is no retry or posthoc latent interpolation.
+strictly checked. To continue an interrupted native RAW pair, repeat its command
+with the same arguments and `--resume`. The worker checks the saved request and
+PNG hashes before rendering missing outputs. An image saved before its receipt
+can be rendered again. Pair completion is recorded after native resources close.
+Merged safetensors use their own renderer and a fresh output directory.
 
 Pass an open RAW Python session to `ps_flux_native.scheduled_render.render`
 with `step_gains` and the original render arguments. Supply one gain per native

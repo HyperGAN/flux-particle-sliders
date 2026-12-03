@@ -4,6 +4,7 @@ Uses real tiny Diffusers Flux/VAE + Transformers CLIP/T5, local toy tokenizers,
 and the exact external HNDL builder. No pretrained weights/network/download.
 The tiny loader fixture is labeled synthetic and never claims a model lock.
 """
+from contextlib import contextmanager
 from copy import deepcopy
 from hashlib import sha256
 from itertools import pairwise
@@ -248,6 +249,70 @@ def test_raw_actual_native_pipeline_pil_and_no_training_factory(tmp_path):
     for image in receipt["images"]:
         assert (image["width"], image["height"]) == (64, 64)
         assert Path(image["output"]["path"]).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_render_pair_cli_resumes_committed_images_and_finishes_after_close(tmp_path, monkeypatch):
+    import ps_flux_native.lifecycle as life
+    from particle_sliders import inference
+    from ps_flux_native.cli import main
+
+    runtime = FixtureRuntime(tmp_path)
+    config = configuration(tmp_path, runtime)
+    raw = tmp_path / "RAW.pt"
+    with open_training(config, runtime=runtime) as session:
+        session.train()
+        session.export_inference(raw, selection="raw")
+
+    output = tmp_path / "pair"
+    receipt_path = output / "render-receipt.json"
+    args = ["render-pair", "--artifact", str(raw), "--model-dir", str(tmp_path),
+            "--model-lock-sha256", config.options["model_lock_sha256"], "--output", str(output),
+            "--prompt", "a x", "--precision", "float32", "--steps", "1", "--strength", ".25"]
+    opened, rendered = [], []
+    native_open, native_render = inference.open_inference, inference.InferenceSession.render
+
+    @contextmanager
+    def open_with_failure(*args, **kwargs):
+        opened.append(True)
+        with native_open(*args, **kwargs) as session:
+            yield session
+        assert json.loads(receipt_path.read_text())["status"] == "running"
+        if len(opened) == 2:
+            raise RuntimeError("injected close failure")
+
+    def render_with_failure(self, **request):
+        rendered.append(request["strength"])
+        if len(rendered) == 2:
+            raise RuntimeError("injected ON failure")
+        return native_render(self, **request)
+
+    monkeypatch.setattr(life, "NativeRuntime", lambda *a, **kw: FixtureRuntime(tmp_path))
+    monkeypatch.setattr(inference, "open_inference", open_with_failure)
+    monkeypatch.setattr(inference.InferenceSession, "render", render_with_failure)
+    with pytest.raises(RuntimeError, match="ON failure"):
+        main(args)
+    partial = json.loads(receipt_path.read_text())
+    assert partial["status"] == "failed"
+    assert [row["label"] for row in partial["images"]] == ["OFF"]
+
+    with pytest.raises(ValueError, match="different RAW, sampler or render request"):
+        main([*args, "--resume", "--seed", "8"])
+    assert len(opened) == 1
+    with pytest.raises(RuntimeError, match="close failure"):
+        main([*args, "--resume"])
+    failed = json.loads(receipt_path.read_text())
+    assert failed["status"] == "failed"
+    assert [row["label"] for row in failed["images"]] == ["OFF", "ON"]
+    assert failed["images"][0] == partial["images"][0]
+
+    main([*args, "--resume"])
+    complete = json.loads(receipt_path.read_text())
+    assert complete["status"] == "complete" and complete["images"] == failed["images"]
+    main([*args, "--resume"])
+    assert len(opened) == 3 and rendered == [0., .25, .25]
+    (output / "OFF.png").write_bytes(b"corrupt")
+    with pytest.raises(ValueError, match="saved OFF image differs"):
+        main([*args, "--resume"])
 
 
 def test_scheduler_and_native_state_restore_on_render_failure(tmp_path):
