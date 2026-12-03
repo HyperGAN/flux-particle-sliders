@@ -4,12 +4,14 @@ import json
 import math
 from pathlib import Path
 
-# Actual main PR205 packed-admission Source; package/core version remains0.15.2.
-CORE_REVISION = "ec1161f5d74481be3540cb0dfa63d0e8f8b54e90"
+# Shared core source used by this fresh training cohort.
+CORE_REVISION = "317e0c1c1a234db5d440ab3fad97f50b62e0a04b"
+PG_VERSION = "0.16.0"
+PG_SOURCE_PROFILE = "release-0.16.0"
 MODEL = "black-forest-labs/FLUX.1-schnell"
 MODEL_REVISION = "741f7c3ce8b383c54771c7003378a50191e9efe9"
 BACKEND_NAME = "flux_native_packed"
-SOURCE_PROFILE = "flux-native-packed64-ordinary-hndl010-engine-v1"
+SOURCE_PROFILE = "flux-native-packed64-ordinary-hndl010-engine-v2"
 PROTOCOL = "flux-native-packed64-positive-velocity-v1"
 INITIALIZATION_POLICY = "flux-hndl-kaiming-a1-QR-zero-up-critic-host-RMS-v1"
 WEIGHT_POLICY = "raw-current-no-weight-ema"
@@ -51,8 +53,8 @@ def validate_policy(options):
         raise ValueError("RAW-only Flux requires explicit ema_decay=None; weight EMA is refused")
     if (options.get("pg_version"), options.get("pg_source_profile"),
             options.get("penalty_input_domain"), options.get("initialization_policy")) != (
-            "0.11.1", "release-0.11.1", "auto", INITIALIZATION_POLICY):
-        raise ValueError("explicit native packed PG0.11.1/auto/fresh-init source cohort required")
+            PG_VERSION, PG_SOURCE_PROFILE, "auto", INITIALIZATION_POLICY):
+        raise ValueError("explicit native packed PG0.16.0/auto/fresh-init source cohort required")
     rate_overrides(options)
 
 
