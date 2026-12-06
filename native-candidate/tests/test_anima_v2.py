@@ -1,0 +1,74 @@
+"""The released native Transformer geometry with small random CPU weights."""
+from types import SimpleNamespace
+import json
+
+from diffusers import FluxPipeline, FluxTransformer2DModel
+from particle_sliders.backends import ResponseRow
+from particle_sliders.lifecycle import SessionConfig
+from particle_sliders.inference import open_inference
+from ps_flux_native import anima_v2
+from ps_flux_native.anima_v2 import attach
+from ps_flux_native.formulation import HISTORICAL
+from ps_flux_native import open_training
+from ps_flux_native.cache import CONDITION_POLICY, write_row
+from ps_flux_native.contracts import PROTOCOL, file_hash, geometry
+import torch
+
+
+def runtime():
+    with torch.random.fork_rng(devices=[]):
+        torch.default_generator.manual_seed(4)
+        transformer = FluxTransformer2DModel(in_channels=64, out_channels=64,
+            num_layers=1, num_single_layers=1, attention_head_dim=8, num_attention_heads=2,
+            joint_attention_dim=12, pooled_projection_dim=8, guidance_embeds=False,
+            axes_dims_rope=(2, 2, 4)).requires_grad_(False).eval()
+    return SimpleNamespace(close=lambda: None, helper=FluxPipeline, transformer=transformer, device=torch.device("cpu"), dtype=torch.float32,
+                           identity={"qualification": "tiny random native FLUX.1 fixture"})
+
+
+def test_paired_transformer_train_restore(tmp_path, monkeypatch):
+    shape = geometry(dict(height=64, width=64, text_tokens=3))
+    rt = runtime()
+    adapter, backend = attach(rt, shape, training=False)
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    rows = []
+    try:
+        for i in range(2):
+            embeds = torch.randn(1, 3, 12)
+            condition = dict(embeds=embeds, pooled=torch.randn(1, 8), text_ids=torch.zeros(3, 3),
+                image_ids=FluxPipeline._prepare_latent_image_ids(1,4,4,"cpu",torch.float32), guidance=None)
+            row = ResponseRow(condition, dict(condition, embeds=embeds+.35), condition,
+                              torch.randn(1, 16, 64), timestep=torch.tensor(350.+i*200))
+            rows.append(write_row(cache, i, backend.prepare(row)))
+    finally:
+        adapter.close()
+    index = cache / "index.json"
+    index.write_text(json.dumps(dict(protocol=PROTOCOL, model=rt.identity, geometry=shape,
+        condition_policy=CONDITION_POLICY, response_shape=[1,16,64], rows=rows)))
+    lock = tmp_path / "flux-model.lock.json"
+    lock.write_text('{"qualification":"tiny fixture"}')
+    config = SessionConfig(HISTORICAL, "tiny-native-flux-paired",
+        model_dir=str(tmp_path), model_lock_sha256=file_hash(lock), cache_dir=str(cache),
+        cache_index_sha256=file_hash(index), device="cpu", base_precision="float32", steps=2,
+        height=64, width=64, text_tokens=3)
+    with open_training(config, runtime=runtime()) as first:
+        first.train(stop_after=1)
+        packet = first.checkpoint()
+        first.train()
+        expected = first.export_inference()
+    with open_training(config, runtime=runtime(), resume=packet) as replay:
+        replay.train()
+        raw = replay.export_inference()
+        expected_off = replay.evaluate(0, strength=0)
+        expected_on = replay.evaluate(0, strength=1)
+        native_row = replay.game.rows[0].row
+    assert not torch.equal(expected_off, expected_on)
+    assert raw["sha256"] == expected["sha256"]
+    assert packet["payload"]["game"]["config"]["pg_version"] == "0.16.2"
+    monkeypatch.setattr(anima_v2, "load_runtime", lambda _: runtime())
+    with open_inference(raw, backend=anima_v2.NATIVE_BACKEND, operation="response",
+                        options={"model_dir":str(tmp_path), "model_lock_sha256":file_hash(lock)}) as session:
+        request = dict(latent=native_row.latent, condition=native_row.neutral, timestep=native_row.timestep)
+        torch.testing.assert_close(session.response(strength=0, **request), expected_off)
+        torch.testing.assert_close(session.response(strength=1, **request), expected_on)

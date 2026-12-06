@@ -1,5 +1,19 @@
 # Native packed Flux PG0.16.0 candidate
 
+
+## Fresh training
+
+New FLUX.1-schnell runs use `anima-2b-v2` with stock ParticleGAN 0.16.2, `unified_v17`, sigma 0.15 and RAW weights. Its cycle28 generator uses rank 16, alpha 8, a shared 256×4 bank and a width-96 routed branch. The width-128 paired critic scores the candidate and reference against the same frozen neutral, with spectral normalization on its three linear layers.
+
+The velocity retains its native packed token and channel axes. Each dual-stream block owns separate image and text Q/K/V/O branches. Each single-stream output branch consumes only the attention columns of the fused attention/MLP output.
+
+Use the existing geometry, model lock, frozen cache, device, seed and budget options. Set the JSON backend to `flux_native_packed_anima_v2`. A new `flux_native_packed` config without an explicit historical ParticleGAN policy selects the same formulation. The Python entry is `ps_flux_native.open_training(config, resume=...)`.
+
+The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `f585ee2a665f50ec355fdb703f3d1eae8e2293e2`.
+
+## Historical product profiles and results
+
+
 This is a new, separately installable Source candidate. It preserves native
 `[1,image_tokens,64]` velocity responses and the ordinary rank4/alpha1 HNDL
 down/up LoRA from the published Flux prerequisite. It supplies a genuine shared
@@ -20,7 +34,7 @@ Later retained actual pretrained RAW32 training and finished images support a
 G0.012/G0.001 tie at0.0, one equal case, all OFF/ON levels4/4. Both corresponding
 FULL32 catastrophic guards pass. The trait remains unqualified; differing
 critic execution histories preclude an LR-only causal or bitwise-CUDA claim.
-No unique/default LR, released weight or ordinary hosted Generate is established. The core dependency pins the shared runtime at
+No unique/default LR, released weight or ordinary hosted Generate is established. The historical core dependency pins the shared runtime at
 `317e0c1c1a234db5d440ab3fad97f50b62e0a04b` (core 0.16.0 / PG 0.16.0). The original preview remains at its archived source revision. Use a fresh
 environment for the current runtime and keep old packets with their original dependencies.
 

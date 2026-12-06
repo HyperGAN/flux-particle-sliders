@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from .contracts import BACKEND_NAME, INITIALIZATION_POLICY, PROTOCOL, SOURCE_PROFILE
+from .contracts import BACKEND_NAME, PROTOCOL
 
 
 def main(argv=None):
@@ -30,9 +30,9 @@ def main(argv=None):
     render.add_argument("--resume", action="store_true", help="continue a saved native RAW pair with the same request")
     args = parser.parse_args(argv)
     if args.command == "check":
-        print(json.dumps({"backend": BACKEND_NAME, "protocol": PROTOCOL, "source_profile": SOURCE_PROFILE,
-            "initialization_policy": INITIALIZATION_POLICY, "selection": "raw", "ema_decay": None,
-            "generator_arm": "adapter_gan", "particle_bank": None, "native_pretrained_qualified": False,
+        print(json.dumps({"backend": BACKEND_NAME + "_anima_v2", "protocol": PROTOCOL, "source_profile": "anima-2b-v2",
+            "initialization_policy": "cycle28-downQR-bankR2", "selection": "raw", "ema_decay": None,
+            "generator_arm": "routed_particle_gan", "particle_bank": [256, 4], "native_pretrained_qualified": False,
             "status": "new implementation Source; actual matching native checks pending"}, indent=2))
     elif args.command == "cache":
         from .contracts import geometry, validate_cache_plan
@@ -58,7 +58,7 @@ def main(argv=None):
             _restore_all([*([] if adapter is None else [adapter.close]), *([] if runtime is None else [runtime.close])])
     elif args.command == "train":
         from particle_sliders.lifecycle import SessionConfig
-        from .lifecycle import open_training
+        from . import open_training
         output = Path(args.output)
         output.mkdir(parents=True, exist_ok=False)
         config = SessionConfig.from_dict(json.loads(Path(args.config).read_text()))
