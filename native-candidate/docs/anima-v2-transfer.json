@@ -1,0 +1,93 @@
+{
+  "formulation": "anima-2b-v2",
+  "historical_PG_0_16_0": {
+    "passed": 1,
+    "regression": "test_full_exact_resume_raw_and_fresh_before_optimizer",
+    "source": "f585ee2a665f50ec355fdb703f3d1eae8e2293e2"
+  },
+  "installed_training_and_raw_registrations": true,
+  "native_fixture": {
+    "completed_steps": 2,
+    "core_revision": "8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03",
+    "diffusers": "0.38.0",
+    "dtype": "torch.float32",
+    "particlegan": "0.16.2",
+    "projections": [
+      "transformer_blocks.0.attn.to_q",
+      "transformer_blocks.0.attn.to_k",
+      "transformer_blocks.0.attn.to_v",
+      "transformer_blocks.0.attn.add_q_proj",
+      "transformer_blocks.0.attn.add_k_proj",
+      "transformer_blocks.0.attn.add_v_proj",
+      "transformer_blocks.0.attn.to_add_out",
+      "transformer_blocks.0.attn.to_out.0",
+      "single_transformer_blocks.0.attn.to_q",
+      "single_transformer_blocks.0.attn.to_k",
+      "single_transformer_blocks.0.attn.to_v",
+      "single_transformer_blocks.0.proj_out.attention"
+    ],
+    "qualification": "random tiny native CPU transformer with two training updates",
+    "raw_off_on_abs_max": 0.004271119832992554,
+    "raw_off_on_rms": 0.0008987910114228725,
+    "raw_reload_off_abs_max_error": 0.0,
+    "raw_reload_on_abs_max_error": 0.0,
+    "response_shape": [
+      1,
+      16,
+      64
+    ],
+    "resume_from": 1,
+    "tensor_source": "model-native velocity under the same frozen neutral condition",
+    "test_sha256": "35cc75b5b369f7a3a9ef7c9a1e9e0686a89a856bce7516670e743ff607fc58ca",
+    "torch": "2.13.0+cpu",
+    "uninterrupted_vs_resumed": "exact RAW SHA256 after two updates"
+  },
+  "pretrained": {
+    "double_stream": 152,
+    "model": "black-forest-labs/FLUX.1-schnell",
+    "model_lock_sha256": "0adedc76a04e44f2b5ac68487936fc04abd2e174c2c5bc184c5dbd71fd6c5323",
+    "native_transformer_shards": 3,
+    "parameter_data_forward": false,
+    "plan_sha256": "68c2c31dcad428be45228a6cdcc6b47de4cd659fe664cbe81831b86389e1412b",
+    "projection_count": 304,
+    "qualification": "pretrained native config and staged safetensors header inspection",
+    "revision": "741f7c3ce8b383c54771c7003378a50191e9efe9",
+    "single_stream": 152,
+    "single_stream_qkv_and_o": [
+      [
+        "single_transformer_blocks.0.attn.to_q",
+        "single_transformer_blocks.0.attn.to_q.weight",
+        0,
+        3072,
+        0,
+        3072
+      ],
+      [
+        "single_transformer_blocks.0.attn.to_k",
+        "single_transformer_blocks.0.attn.to_k.weight",
+        0,
+        3072,
+        0,
+        3072
+      ],
+      [
+        "single_transformer_blocks.0.attn.to_v",
+        "single_transformer_blocks.0.attn.to_v.weight",
+        0,
+        3072,
+        0,
+        3072
+      ],
+      [
+        "single_transformer_blocks.0.proj_out.attention",
+        "single_transformer_blocks.0.proj_out.weight",
+        0,
+        3072,
+        0,
+        3072
+      ]
+    ],
+    "trained_steps": 0,
+    "weight_tensors_targeted": 304
+  }
+}

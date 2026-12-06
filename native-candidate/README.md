@@ -7,9 +7,9 @@ New FLUX.1-schnell runs use `anima-2b-v2` with stock ParticleGAN 0.16.2, `unifie
 
 The velocity retains its native packed token and channel axes. Each dual-stream block owns separate image and text Q/K/V/O branches. Each single-stream output branch consumes only the attention columns of the fused attention/MLP output.
 
-Use the existing geometry, model lock, frozen cache, device, seed and budget options. Set the JSON backend to `flux_native_packed_anima_v2`. A new `flux_native_packed` config without an explicit historical ParticleGAN policy selects the same formulation. The Python entry is `ps_flux_native.open_training(config, resume=...)`.
+Use the existing geometry, model lock, frozen cache, device, seed and budget options. Set the JSON backend to `flux_native_packed_anima_v2`. A new `flux_native_packed` config without an explicit historical ParticleGAN policy selects the same formulation. The Python entry is `ps_flux_native.open_training(config, resume=...)`. Studio’s separately named `flux-1-dev` accepts Dev LoRA merges. Its trained weights cannot be interchanged with this Schnell model.
 
-The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `f585ee2a665f50ec355fdb703f3d1eae8e2293e2`.
+The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. Exact errors and projection coverage are recorded in the [transfer receipt](docs/anima-v2-transfer.json). Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `f585ee2a665f50ec355fdb703f3d1eae8e2293e2`.
 
 ## Historical product profiles and results
 

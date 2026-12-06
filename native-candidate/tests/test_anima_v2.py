@@ -33,13 +33,14 @@ def test_paired_transformer_train_restore(tmp_path, monkeypatch):
     cache = tmp_path / "cache"
     cache.mkdir()
     rows = []
+    generator = torch.Generator().manual_seed(29)
     try:
         for i in range(2):
-            embeds = torch.randn(1, 3, 12)
-            condition = dict(embeds=embeds, pooled=torch.randn(1, 8), text_ids=torch.zeros(3, 3),
+            embeds = torch.randn(1, 3, 12, generator=generator)
+            condition = dict(embeds=embeds, pooled=torch.randn(1, 8, generator=generator), text_ids=torch.zeros(3, 3),
                 image_ids=FluxPipeline._prepare_latent_image_ids(1,4,4,"cpu",torch.float32), guidance=None)
             row = ResponseRow(condition, dict(condition, embeds=embeds+.35), condition,
-                              torch.randn(1, 16, 64), timestep=torch.tensor(350.+i*200))
+                              torch.randn(1, 16, 64, generator=generator), timestep=torch.tensor(350.+i*200))
             rows.append(write_row(cache, i, backend.prepare(row)))
     finally:
         adapter.close()
