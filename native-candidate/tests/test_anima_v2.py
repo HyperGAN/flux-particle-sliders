@@ -13,6 +13,7 @@ from ps_flux_native import open_training
 from ps_flux_native.cache import CONDITION_POLICY, write_row
 from ps_flux_native.contracts import PROTOCOL, file_hash, geometry
 import torch
+import pytest
 
 
 def runtime():
@@ -26,8 +27,9 @@ def runtime():
                            identity={"qualification": "tiny random native FLUX.1 fixture"})
 
 
-def test_paired_transformer_train_restore(tmp_path, monkeypatch):
-    shape = geometry(dict(height=64, width=64, text_tokens=3))
+@pytest.mark.parametrize("size", [64, 192], ids=["small", "large-penalty"])
+def test_paired_transformer_train_restore(tmp_path, monkeypatch, size):
+    shape = geometry(dict(height=size, width=size, text_tokens=3))
     rt = runtime()
     adapter, backend = attach(rt, shape, training=False)
     cache = tmp_path / "cache"
@@ -38,22 +40,24 @@ def test_paired_transformer_train_restore(tmp_path, monkeypatch):
         for i in range(2):
             embeds = torch.randn(1, 3, 12, generator=generator)
             condition = dict(embeds=embeds, pooled=torch.randn(1, 8, generator=generator), text_ids=torch.zeros(3, 3),
-                image_ids=FluxPipeline._prepare_latent_image_ids(1,4,4,"cpu",torch.float32), guidance=None)
+                image_ids=FluxPipeline._prepare_latent_image_ids(1,size//16,size//16,"cpu",torch.float32), guidance=None)
             row = ResponseRow(condition, dict(condition, embeds=embeds+.35), condition,
-                              torch.randn(1, 16, 64, generator=generator), timestep=torch.tensor(350.+i*200))
+                              torch.randn(1, shape["image_tokens"], 64, generator=generator), timestep=torch.tensor(350.+i*200))
             rows.append(write_row(cache, i, backend.prepare(row)))
     finally:
         adapter.close()
     index = cache / "index.json"
     index.write_text(json.dumps(dict(protocol=PROTOCOL, model=rt.identity, geometry=shape,
-        condition_policy=CONDITION_POLICY, response_shape=[1,16,64], rows=rows)))
+        condition_policy=CONDITION_POLICY, response_shape=[1,shape["image_tokens"],64], rows=rows)))
     lock = tmp_path / "flux-model.lock.json"
     lock.write_text('{"qualification":"tiny fixture"}')
     config = SessionConfig(HISTORICAL, "tiny-native-flux-paired",
         model_dir=str(tmp_path), model_lock_sha256=file_hash(lock), cache_dir=str(cache),
         cache_index_sha256=file_hash(index), device="cpu", base_precision="float32", steps=2,
-        height=64, width=64, text_tokens=3)
+        height=size, width=size, text_tokens=3)
     with open_training(config, runtime=runtime()) as first:
+        if size == 192:
+            assert first.game.rows[0].target.shape == (1, 144, 64)
         first.train(stop_after=1)
         packet = first.checkpoint()
         first.train()
