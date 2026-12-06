@@ -6,6 +6,22 @@
     "source": "f585ee2a665f50ec355fdb703f3d1eae8e2293e2"
   },
   "installed_training_and_raw_registrations": true,
+  "large_field_regression": {
+    "full_checkpoint_step": 1,
+    "native_layout_unchanged": true,
+    "native_response_shape": [
+      1,
+      144,
+      64
+    ],
+    "pg_version": "0.16.2",
+    "preset": "unified_v17",
+    "response_scalars_per_example": 9216,
+    "resume_and_raw_reopen_passed": true,
+    "scope": "random tiny native transformer on CPU",
+    "test_sha256": "00d4e0728b812b3c4334c61059a833e143c357e465cd533c469eb2119306d6d1",
+    "updates": 2
+  },
   "native_fixture": {
     "completed_steps": 2,
     "core_revision": "8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03",
