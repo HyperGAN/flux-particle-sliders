@@ -9,8 +9,8 @@ description = "Native full packed Flux ordinary-LoRA ParticleGAN 0.16.0 source c
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 dependencies = [
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@317e0c1c1a234db5d440ab3fad97f50b62e0a04b#subdirectory=packages/particle-sliders-core",
-  "particlegan==0.16.0",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@8b5bdc5fa12877ebf9cf4a87b2dbb8f7c60c4c03#subdirectory=packages/particle-sliders-core",
+  "particlegan==0.16.2",
   "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7",
   "hndl==0.10.0",
   "diffusers==0.38.0",
@@ -31,9 +31,11 @@ flux-native = "ps_flux_native.cli:main"
 
 [project.entry-points."particle_sliders.response_backends"]
 flux_native_packed = "ps_flux_native.lifecycle:BACKEND"
+flux_native_packed_anima_v2 = "ps_flux_native.anima_v2:BACKEND"
 
 [project.entry-points."particle_sliders.inference_backends"]
 flux_native_packed = "ps_flux_native.lifecycle:NATIVE_BACKEND"
+flux_native_packed_anima_v2 = "ps_flux_native.anima_v2:NATIVE_BACKEND"
 
 [project.entry-points."particle_sliders.merge_backends"]
 flux-1-dev = "ps_flux_native.dev_merge:merge"
