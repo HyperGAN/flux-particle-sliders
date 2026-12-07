@@ -59,9 +59,11 @@ def main(argv=None):
     elif args.command == "train":
         from particle_sliders.lifecycle import SessionConfig
         from . import open_training
+        from .formulation import training_config
+        raw = training_config(json.loads(Path(args.config).read_text()), resuming=args.resume is not None)
+        config = SessionConfig.from_dict(raw)
         output = Path(args.output)
         output.mkdir(parents=True, exist_ok=False)
-        config = SessionConfig.from_dict(json.loads(Path(args.config).read_text()))
         with open_training(config, resume=args.resume) as session:
             def saved(metrics):
                 session.checkpoint(output / f"FULL-{metrics['step']:06d}.pt")
