@@ -8,12 +8,21 @@ from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.inference import open_inference
 from ps_flux_native import anima_v2
 from ps_flux_native.anima_v2 import attach
-from ps_flux_native.formulation import HISTORICAL
+from ps_flux_native.formulation import BACKEND, HISTORICAL, training_config
 from ps_flux_native import open_training
 from ps_flux_native.cache import CONDITION_POLICY, write_row
 from ps_flux_native.contracts import PROTOCOL, file_hash, geometry
 import torch
 import pytest
+
+
+def test_archived_policy_requires_resume():
+    fresh = {"backend": HISTORICAL, "options": {}}
+    assert training_config(fresh)["backend"] == BACKEND
+    archived = dict(fresh, options={"pg_version": "0.16.0"})
+    with pytest.raises(ValueError, match="resume an archived training checkpoint"):
+        training_config(archived)
+    assert training_config(archived, resuming=True) == archived
 
 
 def runtime():
