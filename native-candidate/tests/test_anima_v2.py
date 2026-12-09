@@ -79,7 +79,7 @@ def test_paired_transformer_train_restore(tmp_path, monkeypatch, size):
         native_row = replay.game.rows[0].row
     assert not torch.equal(expected_off, expected_on)
     assert raw["sha256"] == expected["sha256"]
-    assert packet["payload"]["game"]["config"]["pg_version"] == "0.16.2"
+    assert packet["payload"]["game"]["config"]["pg_version"] == "0.17.0"
     monkeypatch.setattr(anima_v2, "load_runtime", lambda _: runtime())
     with open_inference(raw, backend=anima_v2.NATIVE_BACKEND, operation="response",
                         options={"model_dir":str(tmp_path), "model_lock_sha256":file_hash(lock)}) as session:

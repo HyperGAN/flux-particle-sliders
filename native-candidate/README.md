@@ -1,15 +1,17 @@
-# Native packed Flux PG0.16.0 candidate
+# Native packed FLUX.1 Particle Sliders
 
 
 ## Fresh training
 
-New FLUX.1-schnell runs use the shared paired recipe with stock ParticleGAN 0.16.2, `unified_v17`, sigma 0.15 and RAW weights. Its cycle28 generator uses rank 16, alpha 8, a shared 256×4 bank and a width-96 routed branch. The width-128 paired critic scores the candidate and reference against the same frozen neutral, with spectral normalization on its three linear layers.
+New FLUX.1-schnell runs use the shared paired recipe with ParticleGAN 0.17.0, `unified_v17`, sigma 0.15 and RAW weights. Its cycle28 generator uses rank 16, alpha 8, a shared 256×4 bank and a width-96 routed branch. The width-128 paired critic scores the candidate and reference against the same frozen neutral, with spectral normalization on its three linear layers.
 
 The velocity retains its native packed token and channel axes. Each dual-stream block owns separate image and text Q/K/V/O branches. Each single-stream output branch consumes only the attention columns of the fused attention/MLP output.
 
 Use the existing geometry, model lock, frozen cache, device, seed and budget options. The trainer chooses the recipe automatically. The Python entry is `ps_flux_native.open_training(config, resume=...)`. Studio’s `flux-1-dev` accepts Dev LoRA merges. Schnell weights require the Schnell model.
 
 The random tiny native CPU test in `tests/test_anima_v2.py` performs two updates, restores the step-one FULL, reopens the RAW export and compares its OFF and ON responses with the training session. The pretrained CPU probe also verified that native OFF and fresh ON match the original frozen model bit-for-bit. A controlled change to the last attention output produced a nonzero velocity change. The [transfer receipt](docs/anima-v2-transfer.json) records the per-profile values, and the [CPU probe](scripts/qualify_anima_v2_cpu.py) reproduces them from the pinned model directory. Pretrained effect quality and CUDA resource use still need measurement. Replay historical RAW or FULL artifacts in the environment pinned by product revision `f585ee2a665f50ec355fdb703f3d1eae8e2293e2`.
+
+The previous paired runtime admitted source-bound ParticleGAN 0.16.2 FULL and RAW packets. Use its pinned source for those packets. [ParticleGAN 0.16.2 FLUX.1 source](https://github.com/HyperGAN/flux-particle-sliders/tree/b03bafe671d4744678ab7322642ee41effc5d3fd/native-candidate)
 
 ## Historical product profiles and results
 

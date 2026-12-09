@@ -16,12 +16,12 @@ from fresh), so no LR-only causal or bitwise-CUDA claim is made. See
 and [portable rate/evidence summary](https://github.com/HyperGAN/flux-particle-sliders/blob/5c188fbdc0af7054c1088bfdd61c77ee1d2742aa/docs/finished-output-rate.json).
 
 The separately installable [current native project](native-candidate/README.md)
-uses full native packed geometry, the stock Unified v17 formulation, scoped fresh-only ParticleGAN 0.16.0 initialization and
+uses full native packed geometry, the existing paired Unified v17 formulation on ParticleGAN 0.17.0 and
 RAW/noEMA. Retained pretrained training/native images now exist, without released
 weights or hosted Generate. The source-bound CPU/range execution wrappers are not
 public CLI options and do not migrate old FULL/RAW packets.
 
-Both currently installable packages pin core 0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b`. The packed
+The historical preview package pins core 0.16.0 at `317e0c1c1a234db5d440ab3fad97f50b62e0a04b`. The packed
 preview retains its planning-only boundary and packages its HNDL assets.
 
 ## Historical phase-one prerequisite extraction
