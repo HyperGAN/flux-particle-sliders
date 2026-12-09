@@ -4,7 +4,7 @@ from pathlib import Path
 import math
 
 import torch
-from particle_sliders.anima_v2 import PROFILE, PairedFormCritic, geometry as formulation
+from particle_sliders.anima_v2 import PG_SOURCE_PROFILE, PG_VERSION, PROFILE, PairedFormCritic, geometry as formulation
 from particle_sliders.anima_v2_attachment import (Cycle28AttentionAdapter, NativeConstruction, PairedFieldRows,
     ProjectionSlice, open_native_training, paired_native_game)
 from particle_sliders.field_critic import seed_initialization_rng
@@ -150,7 +150,7 @@ NATIVE_BACKEND = InferenceBackend(NAME, replace(INFERENCE_CAPABILITIES, generato
 
 def capabilities(options):
     return replace(historic_capabilities(options), generator_arm="routed_particle_gan",
-                   pg_version="0.16.2", pg_source_profile="release-0.16.2")
+                   pg_version=PG_VERSION, pg_source_profile=PG_SOURCE_PROFILE)
 
 BACKEND = ResponseBackend(NAME, capabilities({}), prepare, validate, configure_capabilities=capabilities)
 
