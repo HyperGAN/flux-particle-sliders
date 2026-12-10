@@ -6,9 +6,8 @@ from diffusers import FluxPipeline, FluxTransformer2DModel
 from particle_sliders.backends import ResponseRow
 from particle_sliders.lifecycle import SessionConfig
 from particle_sliders.inference import open_inference
-from ps_flux_native import anima_v2
-from ps_flux_native.anima_v2 import attach
-from ps_flux_native.formulation import BACKEND, HISTORICAL, training_config
+from ps_flux_native import anima_v2, joint2, paired
+from ps_flux_native.formulation import BACKEND, CYCLE28_BACKEND, HISTORICAL, JOINT2_BACKEND, training_config
 from ps_flux_native import open_training
 from ps_flux_native.cache import CONDITION_POLICY, write_row
 from ps_flux_native.contracts import PROTOCOL, file_hash, geometry
@@ -18,7 +17,9 @@ import pytest
 
 def test_archived_policy_requires_resume():
     fresh = {"backend": HISTORICAL, "options": {}}
-    assert training_config(fresh)["backend"] == BACKEND
+    assert training_config(fresh)["backend"] == BACKEND == JOINT2_BACKEND
+    archived_paired = {"backend": CYCLE28_BACKEND, "options": {}}
+    assert training_config(archived_paired, resuming=True) == archived_paired
     archived = dict(fresh, options={"pg_version": "0.16.0"})
     with pytest.raises(ValueError, match="resume an archived training checkpoint"):
         training_config(archived)
@@ -36,11 +37,12 @@ def runtime():
                            identity={"qualification": "tiny random native FLUX.1 fixture"})
 
 
+@pytest.mark.parametrize("product", [joint2, anima_v2], ids=["joint2", "archived-anima-2b-v2"])
 @pytest.mark.parametrize("size", [64, 192], ids=["small", "large-penalty"])
-def test_paired_transformer_train_restore(tmp_path, monkeypatch, size):
+def test_paired_transformer_train_restore(tmp_path, monkeypatch, size, product):
     shape = geometry(dict(height=size, width=size, text_tokens=3))
     rt = runtime()
-    adapter, backend = attach(rt, shape, training=False)
+    adapter, backend = product.attach(rt, shape, training=False)
     cache = tmp_path / "cache"
     cache.mkdir()
     rows = []
@@ -60,7 +62,9 @@ def test_paired_transformer_train_restore(tmp_path, monkeypatch, size):
         condition_policy=CONDITION_POLICY, response_shape=[1,shape["image_tokens"],64], rows=rows)))
     lock = tmp_path / "flux-model.lock.json"
     lock.write_text('{"qualification":"tiny fixture"}')
-    config = SessionConfig(HISTORICAL, "tiny-native-flux-paired",
+    # A fresh config names the historical backend and is routed to joint2; archived
+    # anima-2b-v2 configs name their own backend.
+    config = SessionConfig(HISTORICAL if product is joint2 else product.NAME, "tiny-native-flux-paired",
         model_dir=str(tmp_path), model_lock_sha256=file_hash(lock), cache_dir=str(cache),
         cache_index_sha256=file_hash(index), device="cpu", base_precision="float32", steps=2,
         height=size, width=size, text_tokens=3)
@@ -80,8 +84,10 @@ def test_paired_transformer_train_restore(tmp_path, monkeypatch, size):
     assert not torch.equal(expected_off, expected_on)
     assert raw["sha256"] == expected["sha256"]
     assert packet["payload"]["game"]["config"]["pg_version"] == "0.17.0"
-    monkeypatch.setattr(anima_v2, "load_runtime", lambda _: runtime())
-    with open_inference(raw, backend=anima_v2.NATIVE_BACKEND, operation="response",
+    assert packet["payload"]["game"]["config"]["backend"]["fresh_initialization"]["formulation"] == product.PROFILE
+    assert raw["specification"]["configuration"]["architecture"]["formulation"] == product.PROFILE
+    monkeypatch.setattr(paired, "load_runtime", lambda _: runtime())
+    with open_inference(raw, backend=product.NATIVE_BACKEND, operation="response",
                         options={"model_dir":str(tmp_path), "model_lock_sha256":file_hash(lock)}) as session:
         request = dict(latent=native_row.latent, condition=native_row.neutral, timestep=native_row.timestep)
         torch.testing.assert_close(session.response(strength=0, **request), expected_off)

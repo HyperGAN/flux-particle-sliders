@@ -1,6 +1,9 @@
 """Select an architecture for a new config without importing native dependencies."""
-PROFILE = "anima-2b-v2"
-BACKEND = "flux_native_packed_anima_v2"
+PROFILE = "particle-joint2-r16-v1"  # fresh default: the joint2 winner
+CYCLE28_PROFILE = "anima-2b-v2"
+JOINT2_BACKEND = "flux_native_packed_joint2"
+CYCLE28_BACKEND = "flux_native_packed_anima_v2"
+BACKEND = JOINT2_BACKEND
 HISTORICAL = "flux_native_packed"
 
 

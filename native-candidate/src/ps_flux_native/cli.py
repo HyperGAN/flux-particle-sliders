@@ -30,8 +30,8 @@ def main(argv=None):
     render.add_argument("--resume", action="store_true", help="continue a saved native RAW pair with the same request")
     args = parser.parse_args(argv)
     if args.command == "check":
-        print(json.dumps({"backend": BACKEND_NAME + "_anima_v2", "protocol": PROTOCOL, "source_profile": "anima-2b-v2",
-            "initialization_policy": "cycle28-downQR-bankR2", "selection": "raw", "ema_decay": None,
+        print(json.dumps({"backend": BACKEND_NAME + "_joint2", "protocol": PROTOCOL, "source_profile": "particle-joint2-r16-v1",
+            "initialization_policy": "joint2-fresh-downU-sqrt5-bankR2std1-otherKEEP-v1", "selection": "raw", "ema_decay": None,
             "generator_arm": "routed_particle_gan", "particle_bank": [256, 4], "native_pretrained_qualified": False,
             "status": "new implementation Source; actual matching native checks pending"}, indent=2))
     elif args.command == "cache":
