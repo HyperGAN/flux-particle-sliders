@@ -1,6 +1,6 @@
 {
   "cohort": "flux-packed-velocity-hndl010-prerequisite-v3",
-  "core_commit": "0f72a7fdb1364dacead7807a03224cee807d760d",
+  "core_commit": "d19d573645001a4bdffebe933d79911319965d21",
   "core_payload_policy": "recursive-files-except-pycache-and-bytecode-v1",
   "core_sources": {
     "LICENSE": "2b61d4a8dd7a958b99133a92e92eede6f5e8b0f7b44d234665f822051e530685",
