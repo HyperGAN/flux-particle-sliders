@@ -7,7 +7,7 @@ from pathlib import Path
 from . import COHORT
 
 ROOT = Path(__file__).parent
-CORE_COMMIT = "0f72a7fdb1364dacead7807a03224cee807d760d"
+CORE_COMMIT = "d19d573645001a4bdffebe933d79911319965d21"
 CORE_VERSION = "0.17.0"
 CORE_PAYLOAD_POLICY = "recursive-files-except-pycache-and-bytecode-v1"
 
