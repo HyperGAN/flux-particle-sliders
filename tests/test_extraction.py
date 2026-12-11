@@ -15,12 +15,12 @@ from particle_sliders.response import open_response
 from ps_flux_packed_preview import COHORT
 from ps_flux_packed_preview.native import FluxLoRA
 
-from test_native import condition, model, response
+from test_native import assert_installed, condition, model, response
 
 
 def test_standalone_installation_and_no_training_inference_or_cli_registration():
     import ps_flux_packed_preview
-    assert "site-packages" in ps_flux_packed_preview.__file__
+    assert_installed(ps_flux_packed_preview)
     assert importlib.util.find_spec("conceptmod") is None
     assert not distribution("particle-sliders-flux-packed-preview").entry_points
     for group in ("particle_sliders.response_backends", "particle_sliders.inference_backends"):
@@ -38,7 +38,7 @@ def test_installed_payload_relocated_locks_and_actual_core_origin_match_active_c
     _, identity = checked_builder()
     assert identity["flux_core_commit"] == profile["core_commit"]
     assert identity["flux_cohort"] == COHORT == profile["cohort"]
-    assert distribution("particle-sliders-core").version == "0.16.0"
+    assert distribution("particle-sliders-core").version == "0.17.0"
     origin = json.loads(distribution("particle-sliders-core").read_text("direct_url.json"))
     assert origin["vcs_info"]["commit_id"] == profile["core_commit"]
     assert origin["url"] == "https://github.com/HyperGAN/particle-sliders.git"

@@ -7,8 +7,8 @@ from pathlib import Path
 from . import COHORT
 
 ROOT = Path(__file__).parent
-CORE_COMMIT = "317e0c1c1a234db5d440ab3fad97f50b62e0a04b"
-CORE_VERSION = "0.16.0"
+CORE_COMMIT = "0f72a7fdb1364dacead7807a03224cee807d760d"
+CORE_VERSION = "0.17.0"
 CORE_PAYLOAD_POLICY = "recursive-files-except-pycache-and-bytecode-v1"
 
 
@@ -17,7 +17,7 @@ def checked_builder():
     from .fibo_hndl import verified_builder
     expected = json.loads((ROOT / "sources.json").read_text())
     if version("particle-sliders-core") != CORE_VERSION or expected.get("core_version") != CORE_VERSION:
-        raise ValueError("Flux prerequisite requires exact core 0.16.0 source cohort")
+        raise ValueError("Flux prerequisite requires exact core 0.17.0 source cohort")
     if (expected.get("cohort"), expected.get("core_payload_policy")) != (COHORT, CORE_PAYLOAD_POLICY):
         raise ValueError("Flux prerequisite shared-core profile differs")
     core_root = Path(particle_sliders.__file__).parent
