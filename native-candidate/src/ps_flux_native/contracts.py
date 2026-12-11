@@ -5,9 +5,9 @@ import math
 from pathlib import Path
 
 # Shared core source used by this fresh training cohort.
-CORE_REVISION = "317e0c1c1a234db5d440ab3fad97f50b62e0a04b"
-PG_VERSION = "0.16.0"
-PG_SOURCE_PROFILE = "release-0.16.0"
+CORE_REVISION = "0f72a7fdb1364dacead7807a03224cee807d760d"
+PG_VERSION = "0.17.0"
+PG_SOURCE_PROFILE = "release-0.17.0"
 MODEL = "black-forest-labs/FLUX.1-schnell"
 MODEL_REVISION = "741f7c3ce8b383c54771c7003378a50191e9efe9"
 BACKEND_NAME = "flux_native_packed"
@@ -54,7 +54,7 @@ def validate_policy(options):
     if (options.get("pg_version"), options.get("pg_source_profile"),
             options.get("penalty_input_domain"), options.get("initialization_policy")) != (
             PG_VERSION, PG_SOURCE_PROFILE, "auto", INITIALIZATION_POLICY):
-        raise ValueError("explicit native packed PG0.16.0/auto/fresh-init source cohort required")
+        raise ValueError("explicit native packed PG0.17.0/auto/fresh-init source cohort required")
     rate_overrides(options)
 
 

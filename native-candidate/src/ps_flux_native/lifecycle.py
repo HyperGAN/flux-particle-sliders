@@ -2,12 +2,11 @@
 from copy import deepcopy
 from pathlib import Path
 import torch
-from particlegan.recipes import DEFAULT_RECIPE
 
 from particle_sliders.lifecycle import Binding, Capabilities, UnsupportedOperation, native_cleanup
 from particle_sliders.response import ResponseBackend, ResponseCapabilities
 from particle_sliders.inference import InferenceBackend, InferenceBinding, native_identity
-from particle_sliders.engine import ConditionalParticleGAN, engine_options
+from particle_sliders.engine import DEFAULT_PRESET, ConditionalParticleGAN, engine_options
 from particle_sliders.restoration import _restore_all
 from .contracts import (BACKEND_NAME, PROTOCOL, SOURCE_PROFILE, INITIALIZATION_POLICY, WEIGHT_POLICY,
                         PG_VERSION, PG_SOURCE_PROFILE,
@@ -78,7 +77,7 @@ def prepare(options, *, runtime=None, construction=None):
         game = ConditionalParticleGAN(backend, rows, critic, particles=None, response_domain="continuous_packed",
             batch_size=options.get("batch", 2), total_steps=options.get("steps", 4), seed=options.get("seed", 7),
             sigma=options.get("sigma", 1.), response_scale=options.get("response_scale", 1.),
-            preset=DEFAULT_RECIPE, optimizer_dense_profile='recipe',
+            preset=DEFAULT_PRESET, optimizer_dense_profile='recipe',
             recipe_overrides=rate_overrides(options), **engine_options(options))
         configuration = {"geometry": shape, "rank": 4, "alpha": 1., "weight_policy": WEIGHT_POLICY,
                          "source_profile": SOURCE_PROFILE, "initialization_policy": INITIALIZATION_POLICY,
