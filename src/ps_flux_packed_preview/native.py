@@ -7,6 +7,7 @@ raw packed velocity, matching the shared positive-response target convention.
 from contextlib import contextmanager
 from copy import deepcopy
 import hashlib
+from importlib.metadata import version
 import inspect
 import json
 import math
@@ -26,6 +27,28 @@ class PackedTrainingUnavailable(ValueError):
 
 class FluxSourceMismatch(RuntimeError):
     """The installed ParticleGAN version/sources cannot support this preflight."""
+
+
+def check_pg_release():
+    """Exact reviewed ParticleGAN release and sources.
+
+    Core 0.17.0 records the installed ParticleGAN as provenance and no longer
+    refuses another release, so Flux keeps its own exact admission against the
+    release manifest inside the hash-checked core source closure.
+    """
+    import particle_sliders
+    import particlegan
+    from particle_sliders.engine import PG_SOURCE_PROFILE, PG_VERSION
+    if version("particlegan") != PG_VERSION:
+        raise RuntimeError("Flux requires particlegan==" + PG_VERSION + " base release")
+    document = json.loads(Path(particle_sliders.__file__).with_name("engine_release.json").read_text())
+    if (document["version"], document["source_profile"]) != (PG_VERSION, PG_SOURCE_PROFILE):
+        raise RuntimeError("ParticleGAN source manifest contradicts this engine")
+    root = Path(particlegan.__file__).resolve().parent
+    actual = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
+              for p in sorted(root.rglob("*.py"))}
+    if actual != document["python_sources"]:
+        raise RuntimeError("installed ParticleGAN sources differ from verified " + PG_SOURCE_PROFILE + " source profile")
 
 
 def preflight_training(response_shape, *, model=None, cohort=COHORT):
@@ -48,14 +71,15 @@ def preflight_training(response_shape, *, model=None, cohort=COHORT):
         raise ValueError("native Flux response must be [1,image_tokens,64]")
     from particle_sliders.engine import validate_engine_domain
     try:
+        check_pg_release()
         validate_engine_domain(shape, response_domain="continuous_field")
     except RuntimeError as exc:
         raise FluxSourceMismatch(
-            "Flux preflight requires the exact ParticleGAN 0.16.0 release source; "
+            "Flux preflight requires the exact ParticleGAN 0.17.0 release source; "
             "installed version/source verification failed: " + str(exc)) from exc
     except ValueError as exc:
         raise PackedTrainingUnavailable(
-            "core 0.16.0 / ParticleGAN 0.16.0 continuous_field rank gate rejects native packed rank3 responses; "
+            "core 0.17.0 / ParticleGAN 0.17.0 continuous_field rank gate rejects native packed rank3 responses; "
             "Flux shared training/resume/EMA/export remain unavailable. "
             "No hooks or weights were changed; no response axes were recast.") from exc
     # A future core must be separately source-qualified; its new API is not

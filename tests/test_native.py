@@ -48,7 +48,12 @@ def historical_class():
     reference = json.loads((Path(__file__).parent / "historical-reference.json").read_text())
     staged = os.environ.get("FLUX_REFERENCE_LORA_PATH")
     if not staged:
-        raise RuntimeError("Stage the pinned external test reference with scripts/stage_historical_reference.py and set FLUX_REFERENCE_LORA_PATH")
+        # Stage the pinned public reference once with the repository's own
+        # hash- and blob-verifying script.
+        import subprocess, sys, tempfile
+        staged = Path(tempfile.gettempdir()) / "flux-historical-reference" / (reference["sha256"] + ".py")
+        subprocess.run([sys.executable, "-I", str(Path(__file__).parents[1] / "scripts/stage_historical_reference.py"),
+                        "--output", str(staged)], check=True, capture_output=True)
     path = Path(staged)
     data = path.read_bytes()
     if hashlib.sha256(data).hexdigest() != reference["sha256"]:
@@ -59,10 +64,22 @@ def historical_class():
     return module
 
 
+def assert_installed(module):
+    """The module must come from the installed distribution (wheel or editable)."""
+    from importlib.metadata import distribution
+    from urllib.parse import unquote, urlparse
+    origin = json.loads(distribution("particle-sliders-flux-packed-preview").read_text("direct_url.json") or "{}")
+    if origin.get("dir_info", {}).get("editable"):
+        source = Path(unquote(urlparse(origin["url"]).path)).resolve()
+        assert Path(module.__file__).resolve().is_relative_to(source / "src" / "ps_flux_packed_preview")
+    else:
+        assert "site-packages" in module.__file__
+
+
 def test_installed_identity_and_actual_hndl_graph():
     from importlib.metadata import version
     import ps_flux_packed_preview
-    assert "site-packages" in ps_flux_packed_preview.__file__
+    assert_installed(ps_flux_packed_preview)
     assert version("hndl") == "0.10.0"
     builder, identity = checked_builder()
     assert identity["hypergan_commit"] == "5f368a3770cf5bdae0448995c9f76e29af8049f7"
@@ -108,7 +125,7 @@ def test_wrong_pg_source_is_reported_separately_from_packed_rank_refusal(mismatc
     state = {n: v.clone() for n, v in m.state_dict().items()}
     rng = torch.get_rng_state().clone()
     if mismatch == "version":
-        change = patch("particle_sliders.engine.version",
+        change = patch("ps_flux_packed_preview.native.version",
             side_effect=lambda name: "99.0.0" if name == "particlegan" else version(name))
     else:
         original = Path.read_bytes
@@ -116,7 +133,7 @@ def test_wrong_pg_source_is_reported_separately_from_packed_rank_refusal(mismatc
             data = original(path)
             return data + b"\n# source mismatch\n" if path.parent.name == "particlegan" and path.name == "__init__.py" else data
         change = patch.object(Path, "read_bytes", changed)
-    with change, pytest.raises(FluxSourceMismatch, match="exact ParticleGAN 0.16.0 release source") as rejected:
+    with change, pytest.raises(FluxSourceMismatch, match="exact ParticleGAN 0.17.0 release source") as rejected:
         preflight_training((1, 4, 64), model=m)
     assert isinstance(rejected.value.__cause__, RuntimeError)
     assert torch.equal(rng, torch.get_rng_state())
@@ -176,7 +193,7 @@ def test_shared_response_descriptor_cannot_advertise_packed_geometry():
     for domain in ("continuous_vector", "continuous_field"):
         with pytest.raises(ValueError, match="native continuous response geometry"):
             ResponseCapabilities("adapter_gan", "image", "packed_velocity", domain,
-                (1, 4, 64), "0.16.0", "release-0.16.0")
+                (1, 4, 64), "0.17.0", "release-0.17.0")
 
 
 def test_supported_field_gate_control_is_distinct_from_unchanged_flux_rank3():
