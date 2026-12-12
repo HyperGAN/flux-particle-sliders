@@ -37,7 +37,7 @@ G0.012/G0.001 tie at0.0, one equal case, all OFF/ON levels4/4. Both correspondin
 FULL32 catastrophic guards pass. The trait remains unqualified; differing
 critic execution histories preclude an LR-only causal or bitwise-CUDA claim.
 No unique/default LR, released weight or ordinary hosted Generate is established. The historical core dependency pins the shared runtime at
-`e61aea24da8bbc427b04c779f0d628afd45303ed` (core 0.18.0 / PG 0.18.0). The original preview remains at its archived source revision. Use a fresh
+`9700a8efb031fb0f52380578ab9a4ec8e9c1393a` (core 0.18.0 / PG 0.18.0). The original preview remains at its archived source revision. Use a fresh
 environment for the current runtime and keep old packets with their original dependencies.
 
 Native model scope is the declared `black-forest-labs/FLUX.1-schnell` revision

@@ -10,7 +10,7 @@ from pathlib import Path
 import re
 
 PRODUCT_BASE = "8a80ace99ad5afa3f2b3d779b14cf55ed557ceb1"
-CORE_COMMIT = "e61aea24da8bbc427b04c779f0d628afd45303ed"
+CORE_COMMIT = "9700a8efb031fb0f52380578ab9a4ec8e9c1393a"
 MAX_METADATA_BYTES = 1024 * 1024
 COMPONENTS = ("transformer", "text_encoder", "text_encoder_2", "vae")
 METADATA = ("model_index.json", "transformer/config.json", "text_encoder/config.json",
