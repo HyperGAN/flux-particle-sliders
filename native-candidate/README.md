@@ -3,7 +3,7 @@
 
 ## Fresh training
 
-New FLUX.1-schnell runs use `particle-joint2-r16-v1`, the current leaderboard winner (backend `flux_native_packed_joint2`), with Particle Sliders Core 0.17.0, ParticleGAN 0.17.0, `unified_v17`, sigma 0.15 and RAW weights. Each projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each packed token's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` RAWs (`flux_native_packed_anima_v2`: cycle28 width-96 branches and the paired-form critic) still load for inference; their FULLs resume with the product revision that wrote them.
+New FLUX.1-schnell runs use `particle-joint2-r16-v1`, the current leaderboard winner (backend `flux_native_packed_joint2`), with Particle Sliders Core 0.18.0, ParticleGAN 0.18.0, `unified_v20`, sigma 0.15 and RAW weights. Each projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each packed token's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` RAWs (`flux_native_packed_anima_v2`: cycle28 width-96 branches and the paired-form critic) still load for inference; their FULLs resume with the product revision that wrote them.
 
 The velocity retains its native packed token and channel axes. Each dual-stream block owns separate image and text Q/K/V/O branches. Each single-stream output branch consumes only the attention columns of the fused attention/MLP output.
 
@@ -19,7 +19,7 @@ The previous paired runtime admitted source-bound ParticleGAN 0.16.2 FULL and RA
 This is a new, separately installable Source candidate. It preserves native
 `[1,image_tokens,64]` velocity responses and the ordinary rank4/alpha1 HNDL
 down/up LoRA from the published Flux prerequisite. It supplies a genuine shared
-`ResponseBackend`, full native teacher cache, official ParticleGAN 0.16.0 Unified v17 `adapter_gan`
+`ResponseBackend`, full native teacher cache, official ParticleGAN 0.18.0 Unified v20 `adapter_gan`
 updates, exact FULL restore, RAW-only native inference and the official
 Diffusers Flux finished-image pipeline. No response projection, subsampling,
 token-axis reinterpretation or synthetic particle bank is used. The official
@@ -37,7 +37,7 @@ G0.012/G0.001 tie at0.0, one equal case, all OFF/ON levels4/4. Both correspondin
 FULL32 catastrophic guards pass. The trait remains unqualified; differing
 critic execution histories preclude an LR-only causal or bitwise-CUDA claim.
 No unique/default LR, released weight or ordinary hosted Generate is established. The historical core dependency pins the shared runtime at
-`317e0c1c1a234db5d440ab3fad97f50b62e0a04b` (core 0.16.0 / PG 0.16.0). The original preview remains at its archived source revision. Use a fresh
+`e61aea24da8bbc427b04c779f0d628afd45303ed` (core 0.18.0 / PG 0.18.0). The original preview remains at its archived source revision. Use a fresh
 environment for the current runtime and keep old packets with their original dependencies.
 
 Native model scope is the declared `black-forest-labs/FLUX.1-schnell` revision
@@ -102,7 +102,7 @@ config = SessionConfig("flux_native_packed95", "my-new-flux-cohort",
     device="cuda:0", base_precision="bfloat16",
     height=512, width=512, text_tokens=256,
     steps=32, batch=2, seed=7, ema_decay=None,
-    pg_version="0.16.0", pg_source_profile="release-0.16.0",
+    pg_version="0.18.0", pg_source_profile="release-0.18.0",
     penalty_input_domain="auto", initialization_policy=INITIALIZATION_POLICY)
 with open_training(config) as session:
     session.train()

@@ -83,7 +83,7 @@ def test_paired_transformer_train_restore(tmp_path, monkeypatch, size, product):
         native_row = replay.game.rows[0].row
     assert not torch.equal(expected_off, expected_on)
     assert raw["sha256"] == expected["sha256"]
-    assert packet["payload"]["game"]["config"]["pg_version"] == "0.17.0"
+    assert packet["payload"]["game"]["config"]["pg_version"] == "0.18.0"
     assert packet["payload"]["game"]["config"]["backend"]["fresh_initialization"]["formulation"] == product.PROFILE
     assert raw["specification"]["configuration"]["architecture"]["formulation"] == product.PROFILE
     monkeypatch.setattr(paired, "load_runtime", lambda _: runtime())
