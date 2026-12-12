@@ -1,7 +1,7 @@
 # Current optional native Flux package
 
 The separately installable [native-candidate](native-candidate/README.md) adds
-native packed Flux training with ParticleGAN 0.16.0 and its stock Unified v17 formulation, exact FULL restore, RAW-only
+native packed Flux training with ParticleGAN 0.18.0 and its stock Unified v20 formulation, exact FULL restore, RAW-only
 inference and a native finished-image renderer. The earlier random-tiny CPU
 checks are recorded separately; [the evidence](native-candidate/docs/CPU17-VALIDATION.md) states
 the exact Source, dependencies and limits. Separately retained actual pretrained

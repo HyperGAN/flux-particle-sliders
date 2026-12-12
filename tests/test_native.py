@@ -82,7 +82,7 @@ def test_installed_identity_and_actual_hndl_graph():
     assert_installed(ps_flux_packed_preview)
     assert version("hndl") == "0.10.0"
     builder, identity = checked_builder()
-    assert identity["hypergan_commit"] == "5f368a3770cf5bdae0448995c9f76e29af8049f7"
+    assert identity["hypergan_commit"] == "47bddd1bc639cdd84f25c035a70e336f0608bfa3"
     branch = HNDLLoRA(torch.nn.Linear(12, 16), 4, 1., builder, identity, tokens=5)
     assert type(branch.graph).__module__.startswith("hndl.")
     assert isinstance(branch.graph["down"], torch.nn.Linear)
@@ -133,7 +133,7 @@ def test_wrong_pg_source_is_reported_separately_from_packed_rank_refusal(mismatc
             data = original(path)
             return data + b"\n# source mismatch\n" if path.parent.name == "particlegan" and path.name == "__init__.py" else data
         change = patch.object(Path, "read_bytes", changed)
-    with change, pytest.raises(FluxSourceMismatch, match="exact ParticleGAN 0.17.0 release source") as rejected:
+    with change, pytest.raises(FluxSourceMismatch, match="exact ParticleGAN 0.18.0 release source") as rejected:
         preflight_training((1, 4, 64), model=m)
     assert isinstance(rejected.value.__cause__, RuntimeError)
     assert torch.equal(rng, torch.get_rng_state())
@@ -193,7 +193,7 @@ def test_shared_response_descriptor_cannot_advertise_packed_geometry():
     for domain in ("continuous_vector", "continuous_field"):
         with pytest.raises(ValueError, match="native continuous response geometry"):
             ResponseCapabilities("adapter_gan", "image", "packed_velocity", domain,
-                (1, 4, 64), "0.17.0", "release-0.17.0")
+                (1, 4, 64), "0.18.0", "release-0.18.0")
 
 
 def test_supported_field_gate_control_is_distinct_from_unchanged_flux_rank3():

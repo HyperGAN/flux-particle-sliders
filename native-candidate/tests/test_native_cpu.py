@@ -112,7 +112,7 @@ def configuration(root, runtime):
         cache_index_sha256=file_hash(cache / "index.json"), device="cpu", base_precision="float32",
         height=64, width=64, text_tokens=3, steps=2, batch=2, seed=19, critic_width=4,
         lr=.0004, d_lr_mult=.5000000000000001, prior_lr_mult=None, ema_decay=None,
-        pg_version="0.17.0", pg_source_profile="release-0.17.0", penalty_input_domain="auto",
+        pg_version="0.18.0", pg_source_profile="release-0.18.0", penalty_input_domain="auto",
         initialization_policy=INITIALIZATION_POLICY)
 
 
@@ -161,8 +161,8 @@ def test_full_exact_resume_raw_and_fresh_before_optimizer(tmp_path):
             initial_g = deepcopy(uninterrupted.game.network.state_dict())
             initial_d = deepcopy(uninterrupted.game.critic.state_dict())
             assert uninterrupted.game.prior is None
-            assert uninterrupted.game.recipe.optimizer_family == "unified_v17_equil"
-            assert uninterrupted.game.recipe.effective_critic_formulation == "unified_v17"
+            assert uninterrupted.game.recipe.optimizer_family == "unified_v20_equil"
+            assert uninterrupted.game.recipe.effective_critic_formulation == "unified_v20"
             assert uninterrupted.game.recipe.lr.hex() == config.options["lr"].hex()
             assert uninterrupted.game.recipe.d_lr_mult.hex() == config.options["d_lr_mult"].hex()
             assert uninterrupted.game.response_domain == "continuous_packed"

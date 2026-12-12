@@ -32,7 +32,7 @@ class FluxSourceMismatch(RuntimeError):
 def check_pg_release():
     """Exact reviewed ParticleGAN release and sources.
 
-    Core 0.17.0 records the installed ParticleGAN as provenance and no longer
+    Core 0.18.0 records the installed ParticleGAN as provenance and no longer
     refuses another release, so Flux keeps its own exact admission against the
     release manifest inside the hash-checked core source closure.
     """
@@ -75,11 +75,11 @@ def preflight_training(response_shape, *, model=None, cohort=COHORT):
         validate_engine_domain(shape, response_domain="continuous_field")
     except RuntimeError as exc:
         raise FluxSourceMismatch(
-            "Flux preflight requires the exact ParticleGAN 0.17.0 release source; "
+            "Flux preflight requires the exact ParticleGAN 0.18.0 release source; "
             "installed version/source verification failed: " + str(exc)) from exc
     except ValueError as exc:
         raise PackedTrainingUnavailable(
-            "core 0.17.0 / ParticleGAN 0.17.0 continuous_field rank gate rejects native packed rank3 responses; "
+            "core 0.18.0 / ParticleGAN 0.18.0 continuous_field rank gate rejects native packed rank3 responses; "
             "Flux shared training/resume/EMA/export remain unavailable. "
             "No hooks or weights were changed; no response axes were recast.") from exc
     # A future core must be separately source-qualified; its new API is not
