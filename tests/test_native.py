@@ -82,7 +82,7 @@ def test_installed_identity_and_actual_hndl_graph():
     assert_installed(ps_flux_packed_preview)
     assert version("hndl") == "0.10.0"
     builder, identity = checked_builder()
-    assert identity["hypergan_commit"] == "47bddd1bc639cdd84f25c035a70e336f0608bfa3"
+    assert identity["hypergan_commit"] == "ea6e227fbe63b26b0129390d2589ea6ab1316ee7"
     branch = HNDLLoRA(torch.nn.Linear(12, 16), 4, 1., builder, identity, tokens=5)
     assert type(branch.graph).__module__.startswith("hndl.")
     assert isinstance(branch.graph["down"], torch.nn.Linear)

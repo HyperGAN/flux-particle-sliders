@@ -48,7 +48,7 @@ The historical prompt_pair.loss trainer and its helpers remain intact upstream
 and are tracked for a later migration rather than copied here.
 
 The opt-in distribution supplies real HyperGAN develop
-`47bddd1bc639cdd84f25c035a70e336f0608bfa3` / HNDL 0.10 ordinary rank 4/alpha 1
+`ea6e227fbe63b26b0129390d2589ea6ab1316ee7` / HNDL 0.10 ordinary rank 4/alpha 1
 LoRA graphs and the native Diffusers 0.38 packed forward adapter. It checks the
 complete recursive core payload named in the source lock, including
 LICENSE and all source/data suffixes, plus the verified builder closure, local
