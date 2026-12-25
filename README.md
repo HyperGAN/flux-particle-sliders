@@ -60,7 +60,7 @@ Install and qualify from this standalone repository, without an umbrella checkou
 
 ```sh
 python3.12 -m venv .venv
-.venv/bin/python -m pip install 'torch==2.14.1+cpu' --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/python -m pip install 'torch==2.16.0+cpu' --index-url https://download.pytorch.org/whl/cpu
 .venv/bin/python -m pip install '.[test]'
 .venv/bin/python scripts/stage_historical_reference.py --output /tmp/flux-lora-reference.py
 FLUX_REFERENCE_LORA_PATH=/tmp/flux-lora-reference.py CUDA_VISIBLE_DEVICES='' HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -c pyproject.toml tests -q
