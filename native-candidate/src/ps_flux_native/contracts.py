@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 
 # Shared core source used by this fresh training cohort.
-CORE_REVISION = "9e3a89867cf98109c0cc8e8ef7800449697bfdd9"
+CORE_REVISION = "0fcc428add5f94378cf57e7170c682d20b814b50"
 PG_VERSION = "0.18.1"
 PG_SOURCE_PROFILE = "release-0.18.1"
 MODEL = "black-forest-labs/FLUX.1-schnell"

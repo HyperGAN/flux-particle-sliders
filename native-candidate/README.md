@@ -3,6 +3,14 @@
 
 ## Fresh training
 
+`flux-native train` defaults to `--export-policy paired-up-v2`. After the requested
+update, the trainer uses frozen packed responses to calibrate the projection
+weights in `RAW.pt`. The adjacent `.export-v2.json` records whether the correction
+passed the gates. Use this file pair for rendering, strength selection and
+distillation. Resume from `FULL-*.pt` with its `.export-policy.json` marker.
+Unmarked historical checkpoints keep raw delivery. Select `--export-policy raw`
+to skip calibration. Both policies keep the original FULL and optimizer state.
+
 New FLUX.1-schnell runs use `particle-joint2-r16-v1`, the current leaderboard winner (backend `flux_native_packed_joint2`), with Particle Sliders Core 0.18.1, ParticleGAN 0.18.1, `unified_v20`, sigma 0.15 and RAW weights. Each projection gets a shared-net branch: its own rank-16 down, width-16 router and zero-initialized up (alpha 8), all routed through one shared width-384 mixing net and one shared 256×4 bank. The joint2 critic reads each packed token's [candidate, target, neutral] triplet in one width-128 encoder with fixed stateless spectral normalization and scores `0.5 * (J(c, t, n) - J(t, c, n))`, mean-pooled, so the target itself scores exactly zero. Archived `anima-2b-v2` RAWs (`flux_native_packed_anima_v2`: cycle28 width-96 branches and the paired-form critic) still load for inference; their FULLs resume with the product revision that wrote them.
 
 The velocity retains its native packed token and channel axes. Each dual-stream block owns separate image and text Q/K/V/O branches. Each single-stream output branch consumes only the attention columns of the fused attention/MLP output.
@@ -36,9 +44,12 @@ Later retained actual pretrained RAW32 training and finished images support a
 G0.012/G0.001 tie at0.0, one equal case, all OFF/ON levels4/4. Both corresponding
 FULL32 catastrophic guards pass. The trait remains unqualified; differing
 critic execution histories preclude an LR-only causal or bitwise-CUDA claim.
-No unique/default LR, released weight or ordinary hosted Generate is established. The historical core dependency pins the shared runtime at
-`9e3a89867cf98109c0cc8e8ef7800449697bfdd9` (core 0.18.1 / PG 0.18.1). The original preview remains at its archived source revision. Use a fresh
-environment for the current runtime and keep old packets with their original dependencies.
+No unique/default LR, released weight or ordinary hosted Generate is established.
+
+Fresh training uses the shared runtime at
+`0fcc428add5f94378cf57e7170c682d20b814b50` (core 0.18.1 / PG 0.18.1).
+The prerequisite preview still blocks training. Use a fresh environment for
+the current runtime and keep old packets with their original dependencies.
 
 Native model scope is the declared `black-forest-labs/FLUX.1-schnell` revision
 `741f7c3ce8b383c54771c7003378a50191e9efe9`. A preparation owner must stage the
