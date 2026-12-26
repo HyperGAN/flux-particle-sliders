@@ -9,10 +9,10 @@ description = "Flux packed-token native prerequisites; shared training admission
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
 dependencies = [
-  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@d19d573645001a4bdffebe933d79911319965d21#subdirectory=packages/particle-sliders-core",
-  "particlegan==0.17.0",
+  "particle-sliders-core @ git+https://github.com/HyperGAN/particle-sliders.git@9e3a89867cf98109c0cc8e8ef7800449697bfdd9#subdirectory=packages/particle-sliders-core",
+  "particlegan==0.18.1",
   "hndl==0.10.0",
-  "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@5f368a3770cf5bdae0448995c9f76e29af8049f7",
+  "hypergan @ git+https://github.com/HyperGAN/HyperGAN.git@872f00cf5535280c3eb54c18cd1ba1f2b01f1922",
   "diffusers==0.38.0",
   "transformers==4.57.6",
   "safetensors==0.8.0",

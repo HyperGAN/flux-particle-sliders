@@ -16,7 +16,7 @@ from fresh), so no LR-only causal or bitwise-CUDA claim is made. See
 and [portable rate/evidence summary](https://github.com/HyperGAN/flux-particle-sliders/blob/5c188fbdc0af7054c1088bfdd61c77ee1d2742aa/docs/finished-output-rate.json).
 
 The separately installable [current native project](native-candidate/README.md)
-uses full native packed geometry, the joint2 winner (`particle-joint2-r16-v1`) with Unified v17 on core 0.17.0 and ParticleGAN 0.17.0, and
+uses full native packed geometry, the joint2 winner (`particle-joint2-r16-v1`) with Unified v20 on core 0.18.1 and ParticleGAN 0.18.1, and
 RAW/noEMA. Retained pretrained training/native images now exist, without released
 weights or hosted Generate. The source-bound CPU/range execution wrappers are not
 public CLI options and do not migrate old FULL/RAW packets.
@@ -48,7 +48,7 @@ The historical prompt_pair.loss trainer and its helpers remain intact upstream
 and are tracked for a later migration rather than copied here.
 
 The opt-in distribution supplies real HyperGAN develop
-`5f368a3770cf5bdae0448995c9f76e29af8049f7` / HNDL 0.10 ordinary rank 4/alpha 1
+`872f00cf5535280c3eb54c18cd1ba1f2b01f1922` / HNDL 0.10 ordinary rank 4/alpha 1
 LoRA graphs and the native Diffusers 0.38 packed forward adapter. It checks the
 complete recursive core payload named in the source lock, including
 LICENSE and all source/data suffixes, plus the verified builder closure, local
@@ -60,7 +60,7 @@ Install and qualify from this standalone repository, without an umbrella checkou
 
 ```sh
 python3.12 -m venv .venv
-.venv/bin/python -m pip install 'torch==2.14.1+cpu' --index-url https://download.pytorch.org/whl/cpu
+.venv/bin/python -m pip install 'torch==2.16.0+cpu' --index-url https://download.pytorch.org/whl/cpu
 .venv/bin/python -m pip install '.[test]'
 .venv/bin/python scripts/stage_historical_reference.py --output /tmp/flux-lora-reference.py
 FLUX_REFERENCE_LORA_PATH=/tmp/flux-lora-reference.py CUDA_VISIBLE_DEVICES='' HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m pytest -c pyproject.toml tests -q
