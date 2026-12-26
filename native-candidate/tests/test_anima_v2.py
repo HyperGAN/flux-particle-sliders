@@ -87,6 +87,20 @@ def test_paired_transformer_train_restore(tmp_path, monkeypatch, size, product):
     assert packet["payload"]["game"]["config"]["backend"]["fresh_initialization"]["formulation"] == product.PROFILE
     assert raw["specification"]["configuration"]["architecture"]["formulation"] == product.PROFILE
     monkeypatch.setattr(paired, "load_runtime", lambda _: runtime())
+    if product is joint2 and size == 64:
+        from particle_sliders.export_v2 import verify_receipt
+        from particle_sliders.execution.session_worker import export_policy
+        from ps_flux_native.cli import main
+        path = tmp_path / "session.json"
+        path.write_text(json.dumps(config.as_dict()))
+        train = ["train", "--config", str(path)]
+        main([*train, "--output", str(tmp_path / "first"), "--stop-after", "1"])
+        full = tmp_path / "first/FULL-000001.pt"
+        assert export_policy(None, full) == "paired-up-v2"
+        assert verify_receipt(tmp_path / "first/RAW.pt")["training_sha256"] == file_hash(full)
+        main([*train, "--output", str(tmp_path / "second"), "--resume", str(full)])
+        assert verify_receipt(tmp_path / "second/RAW.pt")["policy"] == "paired-up-v2"
+        assert torch.load(tmp_path / "second/FULL-000002.pt", weights_only=True)["payload"]["game"]["completed_steps"] == 2
     with open_inference(raw, backend=product.NATIVE_BACKEND, operation="response",
                         options={"model_dir":str(tmp_path), "model_lock_sha256":file_hash(lock)}) as session:
         request = dict(latent=native_row.latent, condition=native_row.neutral, timestep=native_row.timestep)

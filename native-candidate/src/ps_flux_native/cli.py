@@ -20,6 +20,8 @@ def main(argv=None):
     train = sub.add_parser("train", help="exact common config and new owned output; fixed total update budget")
     train.add_argument("--config", required=True); train.add_argument("--output", required=True)
     train.add_argument("--resume"); train.add_argument("--stop-after", type=int)
+    train.add_argument("--export-policy", choices=("paired-up-v2", "raw"),
+                       help="fresh delivery defaults to paired-up-v2, unmarked resumes keep raw")
     render = sub.add_parser("render-pair", help="RAW-only true native matched OFF/ON PNGs")
     for name in ("artifact", "model-dir", "model-lock-sha256", "output", "prompt"):
         render.add_argument("--" + name, required=True)
@@ -57,18 +59,25 @@ def main(argv=None):
             from particle_sliders.restoration import _restore_all
             _restore_all([*([] if adapter is None else [adapter.close]), *([] if runtime is None else [runtime.close])])
     elif args.command == "train":
+        from particle_sliders.execution.session_worker import deliver_native, export_policy, save_checkpoint
         from particle_sliders.lifecycle import SessionConfig
         from . import open_training
         from .formulation import training_config
         raw = training_config(json.loads(Path(args.config).read_text()), resuming=args.resume is not None)
         config = SessionConfig.from_dict(raw)
+        policy = export_policy(args.export_policy, args.resume)
         output = Path(args.output)
         output.mkdir(parents=True, exist_ok=False)
         with open_training(config, resume=args.resume) as session:
             def saved(metrics):
-                session.checkpoint(output / f"FULL-{metrics['step']:06d}.pt")
-            session.train(stop_after=args.stop_after, on_step=saved)
-            session.export_inference(output / "RAW.pt", selection="raw")
+                save_checkpoint(session, output / f"FULL-{metrics['step']:06d}.pt", policy)
+            stop = session.game.recipe.total_steps if args.stop_after is None else args.stop_after
+            if args.resume is not None and session.game.completed_steps == stop > 0:
+                saved({"step": stop})
+            else:
+                session.train(stop_after=args.stop_after, on_step=saved)
+            deliver_native(session, output / "RAW.pt", checkpoint=output / f"FULL-{stop:06d}.pt",
+                           policy=policy, selection="raw")
     else:
         request = {key: value for key, value in vars(args).items() if key != "command"}
         if args.artifact.endswith(".safetensors"):
